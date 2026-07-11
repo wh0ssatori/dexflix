@@ -1,0 +1,10 @@
+{
+  "name": "link-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "خدمة فحص وتجديد تلقائي للروابط على Netlify",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0",
+    "@netlify/functions": "^2.8.2"
+  }
+}
