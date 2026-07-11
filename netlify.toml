@@ -1,0 +1,9 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+# رابط جميل: yoursite.com/go/offer1  بدل  yoursite.com/.netlify/functions/go?id=offer1
+[[redirects]]
+  from = "/go/*"
+  to = "/.netlify/functions/go?id=:splat"
+  status = 200
