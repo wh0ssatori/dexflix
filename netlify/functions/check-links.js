@@ -7,15 +7,22 @@ import { getStore } from "@netlify/blobs";
 
 const TIMEOUT_MS = 8000;
 
+// النص اللي إذا وجد بمحتوى الصفحة يعتبر الرابط شغّال.
+// يُقرأ من متغير البيئة CHECK_KEYWORD (تضيفه بإعدادات الموقع في Netlify).
+const CHECK_KEYWORD = process.env.CHECK_KEYWORD || "";
+
 async function isLinkAlive(link) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    let res = await fetch(link, { method: "HEAD", redirect: "follow", signal: controller.signal });
-    if (res.status === 405 || res.status === 501) {
-      res = await fetch(link, { method: "GET", redirect: "follow", signal: controller.signal });
-    }
-    return res.status >= 200 && res.status < 400;
+    const res = await fetch(link, { method: "GET", redirect: "follow", signal: controller.signal });
+
+    if (res.status < 200 || res.status >= 400) return false;
+
+    if (!CHECK_KEYWORD) return true;
+
+    const bodyText = await res.text();
+    return bodyText.includes(CHECK_KEYWORD);
   } catch (_err) {
     return false;
   } finally {
@@ -71,5 +78,4 @@ const runCheck = async () => {
   });
 };
 
-// يعمل كل 6 ساعات — عدّل الجدولة حسب حاجتك
 export const handler = schedule("0 */6 * * *", runCheck);
